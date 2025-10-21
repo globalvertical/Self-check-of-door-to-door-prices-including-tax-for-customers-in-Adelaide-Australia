@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Logistics Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 所有CSS样式保持不变，与之前相同 */
+        :root {
+            --primary: #0a192f;
+            --secondary: #112240;
+            --accent: #64ffda;
+            --accent-dark: #52d1a8;
+            --text: #e6f1ff;
+            --highlight: #8892b0;
+            --danger: #ff5252;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --zone1: #00b894;
+            --zone2: #fdcb6e;
+            --zone3: #e17055;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary);
+            color: var(--text);
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(100, 255, 218, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(100, 255, 218, 0.05) 0%, transparent 20%);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--highlight);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.1), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 8s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            z-index: 1;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.5);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+            z-index: 1;
+        }
+        
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 255, 218, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        nav a:hover::before, nav a.active::before {
+            left: 100%;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: var(--secondary);
+            color: var(--accent);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background-color: var(--secondary);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--accent);
+        }
+        
+        h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: rgba(10, 25, 47, 0.7);
+            border: 1px solid var(--highlight);
+            border-radius: 5px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(100, 255, 218, 0.2);
+        }
+        
+        .btn {
+            background-color: var(--accent);
+            color: var(--primary);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(100, 255, 218, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(136, 146, 176, 0.2);
+        }
+        
+        th {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, var(--secondary) 0%, rgba(17, 34, 64, 0.8) 100%);
+            border-left: 4px solid var(--accent);
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            background-color: rgba(10, 25, 47, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent);
+        }
+        
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--highlight);
+            margin-bottom: 5px;
+        }
+        
+        .result-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .surcharge-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .surcharge-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(136, 146, 176, 0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .surcharge-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .pricing-table {
+            overflow-x: auto;
+        }
+        
+        .area-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        
+        .area-1 {
+            background-color: rgba(0, 184, 148, 0.2);
+            color: var(--zone1);
+        }
+        
+        .area-2 {
+            background-color: rgba(253, 203, 110, 0.2);
+            color: var(--zone2);
+        }
+        
+        .area-3 {
+            background-color: rgba(225, 112, 85, 0.2);
+            color: var(--zone3);
+        }
+        
+        .postcode-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: rgba(10, 25, 47, 0.5);
+            border-radius: 5px;
+        }
+        
+        .postcode-item {
+            font-family: monospace;
+            padding: 5px;
+            border-radius: 3px;
+            background-color: rgba(100, 255, 218, 0.1);
+            text-align: center;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .postcode-item:hover {
+            background-color: rgba(100, 255, 218, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid var(--highlight);
+            color: var(--highlight);
+            font-size: 0.9rem;
+        }
+        
+        /* New styles for enhanced pricing table */
+        .pricing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .zone-card {
+            background: linear-gradient(135deg, var(--secondary) 0%, rgba(17, 34, 64, 0.8) 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .zone-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+        
+        .zone-1::before {
+            background: var(--zone1);
+        }
+        
+        .zone-2::before {
+            background: var(--zone2);
+        }
+        
+        .zone-3::before {
+            background: var(--zone3);
+        }
+        
+        .zone-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(136, 146, 176, 0.2);
+        }
+        
+        .zone-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .zone-1 .zone-icon {
+            background-color: var(--zone1);
+            color: white;
+        }
+        
+        .zone-2 .zone-icon {
+            background-color: var(--zone2);
+            color: var(--primary);
+        }
+        
+        .zone-3 .zone-icon {
+            background-color: var(--zone3);
+            color: white;
+        }
+        
+        .zone-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        
+        .zone-rates {
+            background-color: rgba(10, 25, 47, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        .rate-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .rate-card {
+            background-color: rgba(100, 255, 218, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--accent);
+        }
+        
+        .rate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+        }
+        
+        .zone-1 .rate-card::before {
+            background: var(--zone1);
+        }
+        
+        .zone-2 .rate-card::before {
+            background: var(--zone2);
+        }
+        
+        .zone-3 .rate-card::before {
+            background: var(--zone3);
+        }
+        
+        .rate-volume {
+            font-size: 0.9rem;
+            color: var(--highlight);
+            margin-bottom: 5px;
+        }
+        
+        .rate-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .postcodes-container {
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: rgba(10, 25, 47, 0.5);
+            border-radius: 8px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        .surcharge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .surcharge-card {
+            background-color: var(--secondary);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .surcharge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--accent);
+        }
+        
+        .surcharge-title {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .surcharge-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .surcharge-table th, .surcharge-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(136, 146, 176, 0.2);
+        }
+        
+        .surcharge-table th {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background: linear-gradient(135deg, var(--secondary) 0%, rgba(17, 34, 64, 0.8) 100%);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--accent);
+        }
+        
+        .dashboard-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        
+        .dashboard-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+        
+        .dashboard-label {
+            font-size: 1rem;
+            color: var(--highlight);
+        }
+        
+        .zone-highlight {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .zone-highlight-item {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 0 10px;
+            background: linear-gradient(135deg, var(--secondary) 0%, rgba(17, 34, 64, 0.8) 100%);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .zone-highlight-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .zone-highlight-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+        
+        .zone-1-highlight::before {
+            background: var(--zone1);
+        }
+        
+        .zone-2-highlight::before {
+            background: var(--zone2);
+        }
+        
+        .zone-3-highlight::before {
+            background: var(--zone3);
+        }
+        
+        .zone-highlight-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .zone-1-highlight .zone-highlight-icon {
+            color: var(--zone1);
+        }
+        
+        .zone-2-highlight .zone-highlight-icon {
+            color: var(--zone2);
+        }
+        
+        .zone-3-highlight .zone-highlight-icon {
+            color: var(--zone3);
+        }
+        
+        .zone-highlight-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .zone-highlight-desc {
+            font-size: 0.9rem;
+            color: var(--highlight);
+            margin-bottom: 15px;
+        }
+        
+        .zone-highlight-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .saved-calculations {
+            margin-top: 30px;
+        }
+        
+        .saved-calculation-item {
+            background-color: rgba(10, 25, 47, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .saved-calculation-info {
+            flex: 1;
+        }
+        
+        .saved-calculation-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .result-grid, .surcharge-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            .logo {
+                font-size: 1.4rem;
+            }
+            
+            .zone-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .rate-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .zone-highlight {
+                flex-direction: column;
+            }
+            
+            .zone-highlight-item {
+                margin: 10px 0;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .saved-calculation-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .saved-calculation-actions {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">QL</div>
+                Quantum Logistics
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-tab="calculator"><i class="fas fa-calculator"></i> Calculator</a></li>
+                    <li><a href="#" class="nav-link" data-tab="pricing"><i class="fas fa-table"></i> Pricing Table</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Calculator Tab -->
+            <div id="calculator" class="tab-content active">
+                <div class="card">
+                    <h2><i class="fas fa-shipping-fast"></i> Shipment Calculator</h2>
+                    <p>Add your products and calculate shipping costs based on postcode zones.</p>
+                    
+                    <div class="form-group">
+                        <label for="postcode"><i class="fas fa-map-marker-alt"></i> Destination Postcode</label>
+                        <input type="text" id="postcode" placeholder="Enter postcode">
+                    </div>
+                    
+                    <div class="form-group">
+                        <button id="add-product" class="btn">
+                            <i class="fas fa-plus"></i>
+                            Add Product
+                        </button>
+                    </div>
+                    
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>Length (cm)</th>
+                                <th>Width (cm)</th>
+                                <th>Height (cm)</th>
+                                <th>Quantity</th>
+                                <th>Weight (kg)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Product rows will be added here dynamically -->
+                        </tbody>
+                    </table>
+                    
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button id="calculate" class="btn"><i class="fas fa-calculator"></i> Calculate Shipping</button>
+                    </div>
+                </div>
+                
+                <div id="results" class="card result-card" style="display: none;">
+                    <h2><i class="fas fa-file-invoice-dollar"></i> Shipping Calculation Results</h2>
+                    
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Total Volume</div>
+                            <div class="result-value" id="total-volume">0.000 CBM</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Volume Weight</div>
+                            <div class="result-value" id="volume-weight">0.000 CBM</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Chargeable Volume</div>
+                            <div class="result-value" id="chargeable-volume">0.000 CBM</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Billing Volume</div>
+                            <div class="result-value" id="billing-volume">0.000 CBM</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Actual Weight</div>
+                            <div class="result-value" id="actual-weight">0.000 kg</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Volume Weight (kg)</div>
+                            <div class="result-value" id="volume-weight-kg">0.000 kg</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Chargeable Weight</div>
+                            <div class="result-value" id="chargeable-weight">0.000 kg</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <h3><i class="fas fa-receipt"></i> Shipping Cost Breakdown</h3>
+                        
+                        <div class="result-item" style="margin-top: 15px;">
+                            <div class="result-label">Shipping Zone</div>
+                            <div class="result-value" id="shipping-zone">-</div>
+                        </div>
+                        
+                        <div class="result-item" style="margin-top: 15px;">
+                            <div class="result-label">Shipping Rate</div>
+                            <div class="result-value" id="shipping-rate">$0.00</div>
+                        </div>
+                        
+                        <div class="result-item" style="margin-top: 15px;">
+                            <div class="result-label">Base Shipping Cost</div>
+                            <div class="result-value" id="base-cost">$0.00</div>
+                        </div>
+                        
+                        <h4 style="margin-top: 20px; color: var(--accent);"><i class="fas fa-exclamation-triangle"></i> Surcharges</h4>
+                        <ul class="surcharge-list" id="surcharges-list">
+                            <!-- Surcharges will be listed here -->
+                        </ul>
+                        
+                        <div class="result-item" style="margin-top: 20px; background-color: rgba(100, 255, 218, 0.1);">
+                            <div class="result-label">Total Shipping Cost</div>
+                            <div class="result-value" id="total-cost">$0.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button id="clear-results" class="btn btn-secondary">
+                            <i class="fas fa-trash"></i> Clear Results
+                        </button>
+                        <button id="save-calculation" class="btn btn-success">
+                            <i class="fas fa-save"></i> Save Calculation
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="saved-calculations" class="card saved-calculations" style="display: none;">
+                    <h2><i class="fas fa-history"></i> Saved Calculations</h2>
+                    <div id="saved-calculations-list">
+                        <!-- Saved calculations will be listed here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pricing Table Tab -->
+            <div id="pricing" class="tab-content">
+                <div class="card">
+                    <div class="pricing-header">
+                        <h2><i class="fas fa-table"></i> Adelaide Shipping Rates & Surcharges</h2>
+                        <div class="btn btn-secondary" id="print-pricing"><i class="fas fa-print"></i> Print Pricing Table</div>
+                    </div>
+                    <p>Our shipping rates are based on destination zones and cargo volume. Minimum billing volume is 1 CBM.</p>
+                    
+                    <div class="dashboard">
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon"><i class="fas fa-map-marked-alt"></i></div>
+                            <div class="dashboard-value">1</div>
+                            <div class="dashboard-label">Shipping Zone</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon"><i class="fas fa-boxes"></i></div>
+                            <div class="dashboard-value">1000+</div>
+                            <div class="dashboard-label">Postcodes Covered</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="dashboard-value">$290</div>
+                            <div class="dashboard-label">Starting From</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px; color: var(--accent);"><i class="fas fa-tachometer-alt"></i> Zone-Based Shipping Rates</h3>
+                    
+                    <div class="zone-highlight">
+                        <div class="zone-highlight-item zone-1-highlight">
+                            <div class="zone-highlight-icon"><i class="fas fa-city"></i></div>
+                            <div class="zone-highlight-title">Adelaide Region</div>
+                            <div class="zone-highlight-desc">All Postcodes 5000-5999</div>
+                            <div class="zone-highlight-price">From $290/CBM</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Adelaide Zone -->
+                    <div class="zone-card zone-1">
+                        <div class="zone-title">
+                            <div class="zone-icon">AD</div>
+                            <div>
+                                <h3>Adelaide Region</h3>
+                                <p>All postcodes from 5000 to 5999</p>
+                            </div>
+                        </div>
+                        <div class="zone-content">
+                            <div class="postcodes-container">
+                                <h4 style="margin-bottom: 10px; color: var(--accent);"><i class="fas fa-list-ol"></i> Postcodes in Adelaide Region</h4>
+                                <p style="margin-bottom: 10px;">All postcodes from 5000 to 5999 are included in this zone.</p>
+                                <div class="postcode-list" id="zone1-postcodes">
+                                    <!-- Adelaide postcodes will be populated by JavaScript -->
+                                </div>
+                            </div>
+                            <div class="zone-rates">
+                                <h4 style="margin-bottom: 15px; color: var(--accent);"><i class="fas fa-tags"></i> Shipping Rates</h4>
+                                <div class="rate-grid">
+                                    <div class="rate-card">
+                                        <div class="rate-volume">1-3 CBM</div>
+                                        <div class="rate-price">$375</div>
+                                    </div>
+                                    <div class="rate-card">
+                                        <div class="rate-volume">3-5 CBM</div>
+                                        <div class="rate-price">$310</div>
+                                    </div>
+                                    <div class="rate-card">
+                                        <div class="rate-volume">5+ CBM</div>
+                                        <div class="rate-price">$290</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 40px; color: var(--accent);"><i class="fas fa-exclamation-circle"></i> Additional Surcharges</h3>
+                    
+                    <div class="surcharge-grid">
+                        <div class="surcharge-card">
+                            <h4 class="surcharge-title"><i class="fas fa-weight-hanging"></i> Weight Surcharges</h4>
+                            <table class="surcharge-table">
+                                <thead>
+                                    <tr>
+                                        <th>Condition</th>
+                                        <th>Fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Billable weight ≥ 30KG</td>
+                                        <td>$17</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Billable weight ≥ 50KG</td>
+                                        <td>$50</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Billable weight ≥ 100KG</td>
+                                        <td>$85</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="surcharge-card">
+                            <h4 class="surcharge-title"><i class="fas fa-ruler-combined"></i> Oversize Surcharges</h4>
+                            <table class="surcharge-table">
+                                <thead>
+                                    <tr>
+                                        <th>Condition</th>
+                                        <th>Fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>One side ≥120-199CM</td>
+                                        <td>$17</td>
+                                    </tr>
+                                    <tr>
+                                        <td>One side ≥200-299CM</td>
+                                        <td>$50</td>
+                                    </tr>
+                                    <tr>
+                                        <td>One side ≥300-399CM</td>
+                                        <td>$135</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="surcharge-card">
+                            <h4 class="surcharge-title"><i class="fas fa-exclamation-triangle"></i> Special Handling</h4>
+                            <table class="surcharge-table">
+                                <thead>
+                                    <tr>
+                                        <th>Condition</th>
+                                        <th>Fee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Single piece >1200KG OR >240CM and >80KG</td>
+                                        <td>$450 per ticket</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Quantum Logistics &copy; 2023 | Advanced Shipping Solutions</p>
+        </footer>
+    </div>
+
+    <script>
+        // Database of postcodes and their zones - Updated for Adelaide
+        const postcodeZones = {
+            // Adelaide postcodes - All postcodes from 5000 to 5999
+            zone1: (function() {
+                const postcodes = [];
+                for (let i = 5000; i <= 5999; i++) {
+                    postcodes.push(i);
+                }
+                return postcodes;
+            })()
+        };
+
+        // Shipping rates by zone and volume - Updated for Adelaide
+        const shippingRates = {
+            zone1: {
+                "1-3": 375,
+                "3-5": 310,
+                "5+": 290
+            }
+        };
+
+        // Surcharge rates (unchanged)
+        const surchargeRates = {
+            weight: [
+                { threshold: 30, fee: 17 },
+                { threshold: 50, fee: 50 },
+                { threshold: 100, fee: 85 }
+            ],
+            length: [
+                { min: 120, max: 199, fee: 17 },
+                { min: 200, max: 299, fee: 50 },
+                { min: 300, max: 399, fee: 135 }
+            ],
+            special: 450
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding tab
+                    document.querySelectorAll('.tab-content').forEach(tab => {
+                        tab.classList.remove('active');
+                    });
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Populate postcode lists in pricing table
+            populatePostcodeLists();
+            
+            // Add first product row
+            addProductRow();
+            
+            // Set up event listeners
+            document.getElementById('add-product').addEventListener('click', addProductRow);
+            document.getElementById('calculate').addEventListener('click', calculateShipping);
+            document.getElementById('print-pricing').addEventListener('click', function() {
+                window.print();
+            });
+            
+            // New event listeners for enhanced functionality
+            document.getElementById('clear-results').addEventListener('click', clearResults);
+            document.getElementById('save-calculation').addEventListener('click', saveCalculation);
+            
+            // Load saved calculations on page load
+            loadSavedCalculations();
+        });
+
+        // Function to add a new product row
+        function addProductRow() {
+            const tbody = document.querySelector('#products-table tbody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="number" class="product-length" min="1" value="30"></td>
+                <td><input type="number" class="product-width" min="1" value="30"></td>
+                <td><input type="number" class="product-height" min="1" value="30"></td>
+                <td><input type="number" class="product-quantity" min="1" value="1"></td>
+                <td><input type="number" class="product-weight" min="0.1" step="0.1" value="10"></td>
+                <td class="actions">
+                    <button class="btn btn-danger remove-product">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+            
+            // Add event listener to remove button
+            row.querySelector('.remove-product').addEventListener('click', function() {
+                if (document.querySelectorAll('#products-table tbody tr').length > 1) {
+                    row.remove();
+                } else {
+                    alert('You need at least one product to calculate shipping.');
+                }
+            });
+        }
+
+        // Function to populate postcode lists in pricing table
+        function populatePostcodeLists() {
+            // Adelaide Zone - show a sample of postcodes
+            const adelaideList = document.getElementById('zone1-postcodes');
+            // Show a sample of postcodes from 5000 to 5100 for display purposes
+            for (let i = 5000; i <= 5100; i++) {
+                const span = document.createElement('span');
+                span.className = 'postcode-item';
+                span.textContent = i;
+                adelaideList.appendChild(span);
+            }
+            
+            // Add a note that there are more postcodes
+            const note = document.createElement('div');
+            note.style.gridColumn = '1 / -1';
+            note.style.textAlign = 'center';
+            note.style.padding = '10px';
+            note.style.color = 'var(--highlight)';
+            note.textContent = '... and all postcodes up to 5999';
+            adelaideList.appendChild(note);
+        }
+
+        // Function to calculate shipping costs
+        function calculateShipping() {
+            const postcode = document.getElementById('postcode').value.trim();
+            
+            // Validate postcode
+            if (!postcode) {
+                alert('Please enter a destination postcode.');
+                return;
+            }
+            
+            // Determine zone based on postcode
+            let zone = null;
+            for (const [zoneName, postcodes] of Object.entries(postcodeZones)) {
+                if (postcodes.includes(parseInt(postcode))) {
+                    zone = zoneName;
+                    break;
+                }
+            }
+            
+            if (!zone) {
+                alert('The entered postcode is not in our service area.');
+                return;
+            }
+            
+            // Get all product rows
+            const productRows = document.querySelectorAll('#products-table tbody tr');
+            let totalVolume = 0;
+            let totalWeight = 0;
+            let totalVolumeWeight = 0;
+            let surcharges = [];
+            let hasSpecialSurcharge = false;
+            
+            // Calculate for each product
+            productRows.forEach(row => {
+                const length = parseFloat(row.querySelector('.product-length').value);
+                const width = parseFloat(row.querySelector('.product-width').value);
+                const height = parseFloat(row.querySelector('.product-height').value);
+                const quantity = parseInt(row.querySelector('.product-quantity').value);
+                const weight = parseFloat(row.querySelector('.product-weight').value);
+                
+                // Calculate volume for this product
+                const productVolume = (length * width * height * quantity) / 1000000;
+                totalVolume += productVolume;
+                
+                // Calculate weight for this product
+                const productWeight = weight * quantity;
+                totalWeight += productWeight;
+                
+                // Calculate volume weight for this product
+                const productVolumeWeight = (length * width * height * quantity) / 6000;
+                totalVolumeWeight += productVolumeWeight;
+                
+                // Check for surcharges for each item in this product
+                for (let i = 0; i < quantity; i++) {
+                    // Weight surcharges - only apply the highest applicable fee
+                    let weightSurchargeFee = 0;
+                    // Sort by threshold descending to find the highest applicable threshold
+                    const sortedWeightSurcharges = [...surchargeRates.weight].sort((a, b) => b.threshold - a.threshold);
+                    for (const surcharge of sortedWeightSurcharges) {
+                        if (weight >= surcharge.threshold) {
+                            weightSurchargeFee = surcharge.fee;
+                            break;
+                        }
+                    }
+                    
+                    if (weightSurchargeFee > 0) {
+                        surcharges.push({
+                            type: 'Weight Surcharge',
+                            description: `Single item ≥ ${weight}KG`,
+                            fee: weightSurchargeFee
+                        });
+                    }
+                    
+                    // Length surcharges - only apply the highest applicable fee
+                    const maxDimension = Math.max(length, width, height);
+                    let lengthSurchargeFee = 0;
+                    // Sort by min value descending to find the highest applicable range
+                    const sortedLengthSurcharges = [...surchargeRates.length].sort((a, b) => b.min - a.min);
+                    for (const surcharge of sortedLengthSurcharges) {
+                        if (maxDimension >= surcharge.min && maxDimension <= surcharge.max) {
+                            lengthSurchargeFee = surcharge.fee;
+                            break;
+                        }
+                    }
+                    
+                    if (lengthSurchargeFee > 0) {
+                        surcharges.push({
+                            type: 'Oversize Surcharge',
+                            description: `Single side ${maxDimension}CM`,
+                            fee: lengthSurchargeFee
+                        });
+                    }
+                    
+                    // Special surcharge (only apply once per shipment)
+                    if (!hasSpecialSurcharge && 
+                        (weight > 1200 || (maxDimension > 240 && weight > 80))) {
+                        surcharges.push({
+                            type: 'Special Handling',
+                            description: 'Single piece >1200KG OR >240CM and >80KG',
+                            fee: surchargeRates.special
+                        });
+                        hasSpecialSurcharge = true;
+                    }
+                }
+            });
+            
+            // Calculate chargeable volume and weight
+            const chargeableVolume = Math.max(totalVolume, totalWeight / 6000);
+            const chargeableWeight = Math.max(totalWeight, totalVolumeWeight);
+            
+            // Apply minimum billing volume of 1 CBM
+            const billingVolume = Math.max(chargeableVolume, 1);
+            
+            // Determine shipping rate based on billing volume
+            let rateTier;
+            if (billingVolume < 3) {
+                rateTier = "1-3";
+            } else if (billingVolume < 5) {
+                rateTier = "3-5";
+            } else {
+                rateTier = "5+";
+            }
+            
+            const shippingRate = shippingRates[zone][rateTier];
+            const baseCost = billingVolume * shippingRate;
+            
+            // Calculate total surcharges
+            let totalSurcharges = 0;
+            const surchargeList = document.getElementById('surcharges-list');
+            surchargeList.innerHTML = '';
+            
+            // Group identical surcharges
+            const surchargeMap = new Map();
+            surcharges.forEach(surcharge => {
+                const key = `${surcharge.type}-${surcharge.description}-${surcharge.fee}`;
+                if (surchargeMap.has(key)) {
+                    surchargeMap.set(key, surchargeMap.get(key) + 1);
+                } else {
+                    surchargeMap.set(key, 1);
+                }
+            });
+            
+            // Display surcharges
+            surchargeMap.forEach((count, key) => {
+                const [type, description, fee] = key.split('-');
+                const totalFee = parseFloat(fee) * count;
+                totalSurcharges += totalFee;
+                
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${type} (${description}) ${count > 1 ? `×${count}` : ''}</span>
+                    <span class="highlight">$${totalFee.toFixed(2)}</span>
+                `;
+                surchargeList.appendChild(li);
+            });
+            
+            // If no surcharges, display message
+            if (surchargeList.children.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'No additional surcharges apply';
+                surchargeList.appendChild(li);
+            }
+            
+            // Calculate total cost
+            const totalCost = baseCost + totalSurcharges;
+            
+            // Display results
+            document.getElementById('total-volume').textContent = totalVolume.toFixed(3) + ' CBM';
+            document.getElementById('volume-weight').textContent = (totalWeight / 6000).toFixed(3) + ' CBM';
+            document.getElementById('chargeable-volume').textContent = chargeableVolume.toFixed(3) + ' CBM';
+            document.getElementById('billing-volume').textContent = billingVolume.toFixed(3) + ' CBM';
+            document.getElementById('actual-weight').textContent = totalWeight.toFixed(3) + ' kg';
+            document.getElementById('volume-weight-kg').textContent = totalVolumeWeight.toFixed(3) + ' kg';
+            document.getElementById('chargeable-weight').textContent = chargeableWeight.toFixed(3) + ' kg';
+            document.getElementById('shipping-zone').textContent = `Adelaide Region`;
+            document.getElementById('shipping-rate').textContent = `$${shippingRate} per CBM`;
+            document.getElementById('base-cost').textContent = `$${baseCost.toFixed(2)}`;
+            document.getElementById('total-cost').textContent = `$${totalCost.toFixed(2)}`;
+            
+            // Show results card
+            document.getElementById('results').style.display = 'block';
+            
+            // Store current calculation data for potential saving
+            currentCalculation = {
+                postcode: postcode,
+                products: Array.from(productRows).map(row => ({
+                    length: parseFloat(row.querySelector('.product-length').value),
+                    width: parseFloat(row.querySelector('.product-width').value),
+                    height: parseFloat(row.querySelector('.product-height').value),
+                    quantity: parseInt(row.querySelector('.product-quantity').value),
+                    weight: parseFloat(row.querySelector('.product-weight').value)
+                })),
+                results: {
+                    totalVolume,
+                    volumeWeight: totalWeight / 6000,
+                    chargeableVolume,
+                    billingVolume,
+                    actualWeight: totalWeight,
+                    volumeWeightKg: totalVolumeWeight,
+                    chargeableWeight,
+                    shippingZone: `Adelaide Region`,
+                    shippingRate,
+                    baseCost,
+                    totalCost,
+                    surcharges: Array.from(surchargeMap).map(([key, count]) => {
+                        const [type, description, fee] = key.split('-');
+                        return { type, description, fee: parseFloat(fee), count };
+                    })
+                },
+                timestamp: new Date().toISOString()
+            };
+        }
+
+        // Function to clear results
+        function clearResults() {
+            document.getElementById('results').style.display = 'none';
+            currentCalculation = null;
+        }
+
+        // Function to save calculation
+        function saveCalculation() {
+            if (!currentCalculation) {
+                alert('No calculation to save. Please calculate shipping first.');
+                return;
+            }
+            
+            // Get saved calculations from localStorage
+            const savedCalculations = JSON.parse(localStorage.getItem('savedCalculations')) || [];
+            
+            // Add current calculation with a name
+            const calculationName = prompt('Enter a name for this calculation:', 
+                `Calculation ${savedCalculations.length + 1}`);
+            
+            if (!calculationName) return;
+            
+            const calculationToSave = {
+                ...currentCalculation,
+                name: calculationName,
+                id: Date.now().toString()
+            };
+            
+            savedCalculations.push(calculationToSave);
+            
+            // Save back to localStorage
+            localStorage.setItem('savedCalculations', JSON.stringify(savedCalculations));
+            
+            // Update saved calculations list
+            loadSavedCalculations();
+            
+            alert('Calculation saved successfully!');
+        }
+
+        // Function to load saved calculations
+        function loadSavedCalculations() {
+            const savedCalculations = JSON.parse(localStorage.getItem('savedCalculations')) || [];
+            const savedCalculationsList = document.getElementById('saved-calculations-list');
+            const savedCalculationsContainer = document.getElementById('saved-calculations');
+            
+            if (savedCalculations.length === 0) {
+                savedCalculationsContainer.style.display = 'none';
+                return;
+            }
+            
+            savedCalculationsContainer.style.display = 'block';
+            savedCalculationsList.innerHTML = '';
+            
+            savedCalculations.forEach(calculation => {
+                const item = document.createElement('div');
+                item.className = 'saved-calculation-item';
+                item.innerHTML = `
+                    <div class="saved-calculation-info">
+                        <h4>${calculation.name}</h4>
+                        <p>Postcode: ${calculation.postcode} | Total Cost: $${calculation.results.totalCost.toFixed(2)}</p>
+                        <p>Date: ${new Date(calculation.timestamp).toLocaleDateString()}</p>
+                    </div>
+                    <div class="saved-calculation-actions">
+                        <button class="btn btn-secondary load-calculation" data-id="${calculation.id}">
+                            <i class="fas fa-edit"></i> Load
+                        </button>
+                        <button class="btn btn-danger delete-calculation" data-id="${calculation.id}">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                savedCalculationsList.appendChild(item);
+            });
+            
+            // Add event listeners for load and delete buttons
+            document.querySelectorAll('.load-calculation').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    loadCalculation(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-calculation').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    deleteCalculation(id);
+                });
+            });
+        }
+
+        // Function to load a specific calculation
+        function loadCalculation(id) {
+            const savedCalculations = JSON.parse(localStorage.getItem('savedCalculations')) || [];
+            const calculation = savedCalculations.find(c => c.id === id);
+            
+            if (!calculation) {
+                alert('Calculation not found.');
+                return;
+            }
+            
+            // Clear current products
+            const tbody = document.querySelector('#products-table tbody');
+            tbody.innerHTML = '';
+            
+            // Set postcode
+            document.getElementById('postcode').value = calculation.postcode;
+            
+            // Add products
+            calculation.products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="number" class="product-length" min="1" value="${product.length}"></td>
+                    <td><input type="number" class="product-width" min="1" value="${product.width}"></td>
+                    <td><input type="number" class="product-height" min="1" value="${product.height}"></td>
+                    <td><input type="number" class="product-quantity" min="1" value="${product.quantity}"></td>
+                    <td><input type="number" class="product-weight" min="0.1" step="0.1" value="${product.weight}"></td>
+                    <td class="actions">
+                        <button class="btn btn-danger remove-product">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+                
+                // Add event listener to remove button
+                row.querySelector('.remove-product').addEventListener('click', function() {
+                    if (document.querySelectorAll('#products-table tbody tr').length > 1) {
+                        row.remove();
+                    } else {
+                        alert('You need at least one product to calculate shipping.');
+                    }
+                });
+            });
+            
+            // Calculate and show results
+            calculateShipping();
+            
+            alert('Calculation loaded successfully!');
+        }
+
+        // Function to delete a specific calculation
+        function deleteCalculation(id) {
+            if (!confirm('Are you sure you want to delete this calculation?')) {
+                return;
+            }
+            
+            const savedCalculations = JSON.parse(localStorage.getItem('savedCalculations')) || [];
+            const updatedCalculations = savedCalculations.filter(c => c.id !== id);
+            
+            localStorage.setItem('savedCalculations', JSON.stringify(updatedCalculations));
+            
+            // Update saved calculations list
+            loadSavedCalculations();
+            
+            alert('Calculation deleted successfully!');
+        }
+
+        // Variable to store current calculation data
+        let currentCalculation = null;
+    </script>
+</body>
+</html>
